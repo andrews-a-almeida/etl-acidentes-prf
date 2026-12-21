@@ -1,10 +1,14 @@
 # Dados: arquivos grandes e públicos, ver README para baixar
 data/raw/*
 data/rejected/*
+logs/*
 !data/raw/.gitkeep
 !data/rejected/.gitkeep
+!logs/.gitkeep
 *.csv
 *.zip
+*.bad
+*.log
 
 # Credenciais e configurações locais
 .env
