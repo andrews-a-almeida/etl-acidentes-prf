@@ -1,0 +1,24 @@
+# Dados: arquivos grandes e públicos, ver README para baixar
+data/raw/*
+data/rejected/*
+!data/raw/.gitkeep
+!data/rejected/.gitkeep
+*.csv
+*.zip
+
+# Credenciais e configurações locais
+.env
+*.env
+wallet/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Sistema e editor
+.vscode/
+Thumbs.db
+Desktop.ini
