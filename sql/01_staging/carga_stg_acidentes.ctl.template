@@ -1,0 +1,51 @@
+-- =====================================================================
+-- carga_stg_acidentes.ctl.template
+-- MODELO do arquivo de controle do SQL*Loader.
+-- O script python/carga_staging.py troca a marcacao (a palavra arquivo
+-- entre chaves) pelo nome do CSV sem extensao, antes de cada carga.
+-- A marcacao so deve aparecer nos 3 lugares abaixo.
+-- Nao rodar este arquivo diretamente no sqlldr.
+-- =====================================================================
+
+OPTIONS (SKIP=1, ERRORS=50)
+LOAD DATA
+CHARACTERSET WE8ISO8859P1
+INFILE   'data\raw\{arquivo}.csv'
+BADFILE  'data\rejected\{arquivo}.bad'
+APPEND
+INTO TABLE stg_acidentes
+FIELDS TERMINATED BY ';' OPTIONALLY ENCLOSED BY '"'
+TRAILING NULLCOLS
+(
+    id,
+    data_inversa,
+    dia_semana,
+    horario,
+    uf,
+    br,
+    km,
+    municipio,
+    causa_acidente,
+    tipo_acidente,
+    classificacao_acidente,
+    fase_dia,
+    sentido_via,
+    condicao_metereologica,
+    tipo_pista,
+    tracado_via,
+    uso_solo,
+    pessoas,
+    mortos,
+    feridos_leves,
+    feridos_graves,
+    ilesos,
+    ignorados,
+    feridos,
+    veiculos,
+    latitude,
+    longitude,
+    regional,
+    delegacia,
+    uop,
+    arquivo_origem  CONSTANT '{arquivo}.csv'
+)
