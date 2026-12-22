@@ -75,7 +75,8 @@ O perfil inicial dos dados, com os problemas de qualidade encontrados, está em 
 
 - [x] Ambiente: Oracle Free local, usuário dedicado (`sql/00_setup`)
 - [x] Perfil inicial dos dados (`docs/perfil_dos_dados.md`)
-- [ ] Tabelas de staging e primeira carga
+- [x] Tabela de staging (`sql/01_staging/01_stg_acidentes.sql`)
+- [x] Carga da staging com SQL\*Loader, automatizada em Python (`python/carga_staging.py`)
 - [ ] Regras de limpeza e validação em PL/SQL + tabela de rejeitados
 - [ ] Modelo final (fato e dimensões)
 - [ ] Carga incremental com `MERGE` + auditoria de mudanças entre versões
@@ -83,6 +84,18 @@ O perfil inicial dos dados, com os problemas de qualidade encontrados, está em 
 - [ ] Checagens de qualidade em Python
 - [ ] Simulação de falha + relatório de incidente
 - [ ] Versão em Databricks (PySpark)
+
+## Como rodar
+
+Pré-requisitos: Oracle Database (testado no Oracle AI Database 26ai Free), Python 3.10+ e o SQL\*Loader (`sqlldr`), que vem com o Oracle.
+
+1. Crie o usuário do projeto com `sql/00_setup/01_criar_usuario_prf.sql` (como SYSTEM).
+2. Crie a staging com `sql/01_staging/01_stg_acidentes.sql` (como PRF).
+3. Baixe os CSVs da PRF e descompacte em `data/raw/`.
+4. Instale a biblioteca do Oracle para Python: `python -m pip install oracledb`.
+5. Rode a carga: `python python/carga_staging.py` (a senha do PRF é pedida no terminal).
+
+A carga é **idempotente**: a cada execução a staging é esvaziada e todos os arquivos de `data/raw/` são recarregados, então rodar duas vezes não duplica dados. Para cada arquivo, o SQL\*Loader grava um log em `logs/` e as linhas rejeitadas em `data/rejected/`.
 
 ## Autor
 
