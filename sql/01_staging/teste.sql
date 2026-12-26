@@ -1,2 +1,1 @@
-SET SERVEROUTPUT ON
-EXEC prc_transformar_acidentes;
+HERE  NOT EXISTS (SELECT 1 FROM acidentes a WHERE a.id_acidente = t.id_acidente);

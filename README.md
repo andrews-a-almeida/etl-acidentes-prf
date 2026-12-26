@@ -58,7 +58,7 @@ Python: checagens de qualidade pós-carga + relatório
     ├── 00_setup/     # criação do usuário e permissões
     ├── 01_staging/   # tabelas que recebem os dados crus
     ├── 02_transformacao/  # tabelas trf_*, funções, view e procedure da transformação
-    └── 03_modelo/    # modelo final (fato e dimensões)
+    └── 03_modelo/    # tabela final, histórico e procedure com MERGE
 ```
 
 ## Dados
@@ -79,8 +79,7 @@ O perfil inicial dos dados, com os problemas de qualidade encontrados, está em 
 - [x] Carga da staging com SQL\*Loader, automatizada em Python (`python/carga_staging.py`)
 - [x] Regras de transformação documentadas (`docs/regras_transformacao.md`)
 - [x] Transformação em PL/SQL: funções de apoio, view de validação e procedure com rejeitados e avisos (`sql/02_transformacao`)
-- [ ] Modelo final (fato e dimensões)
-- [ ] Carga incremental com `MERGE` + auditoria de mudanças entre versões
+- [x] Tabela final `acidentes` com carga incremental (`MERGE`) e histórico de mudanças (`sql/03_modelo`, ver [`docs/historico_de_mudancas.md`](docs/historico_de_mudancas.md))
 - [ ] Tabela de controle de carga (log de execuções)
 - [ ] Checagens de qualidade em Python
 - [ ] Simulação de falha + relatório de incidente
@@ -97,6 +96,8 @@ Pré-requisitos: Oracle Database (testado no Oracle AI Database 26ai Free), Pyth
 5. Rode a carga: `python python/carga_staging.py` (a senha do PRF é pedida no terminal).
 6. Crie os objetos da transformação, em ordem, com os scripts de `sql/02_transformacao/` (como PRF).
 7. Rode a transformação: `EXEC prc_transformar_acidentes;` (como PRF).
+8. Crie os objetos do modelo, em ordem, com os scripts de `sql/03_modelo/` (como PRF).
+9. Atualize a tabela final: `EXEC prc_atualizar_acidentes;` (como PRF).
 
 A carga é **idempotente**: a cada execução a staging é esvaziada e todos os arquivos de `data/raw/` são recarregados, então rodar duas vezes não duplica dados. Para cada arquivo, o SQL\*Loader grava um log em `logs/` e as linhas rejeitadas em `data/rejected/`.
 
