@@ -11,7 +11,8 @@
 --   2. Grava os rejeitados (regras críticas, via vw_stg_acidentes_validacao)
 --   3. Grava os acidentes tratados (conversões e regras não críticas)
 --   4. Grava os avisos (problemas não críticos de linhas que seguiram)
---   5. Confirma (COMMIT) e mostra o resumo
+--   5. Confirma (COMMIT), registra em ctl_execucoes e mostra o resumo
+-- Depende de sql/00_setup/02_controle_execucoes.sql (prc_log_inicio/fim).
 -- =====================================================================
 
 CREATE OR REPLACE PROCEDURE prc_transformar_acidentes AS
@@ -19,7 +20,12 @@ CREATE OR REPLACE PROCEDURE prc_transformar_acidentes AS
     v_rejeitados  NUMBER;
     v_tratados    NUMBER;
     v_avisos      NUMBER;
+    v_id_execucao NUMBER;
+    v_erro        VARCHAR2(4000);
 BEGIN
+    -- Registra o início da etapa (status EM_ANDAMENTO)
+    prc_log_inicio('TRANSFORMACAO', v_id_execucao);
+
     -- -----------------------------------------------------------------
     -- 0. Trava: uma staging vazia nunca segue para as tabelas tratadas
     -- -----------------------------------------------------------------
@@ -211,6 +217,12 @@ BEGIN
     -- -----------------------------------------------------------------
     COMMIT;
 
+    prc_log_fim(v_id_execucao, 'SUCESSO',
+                p_qtd_entrada    => v_staging,
+                p_qtd_ok         => v_tratados,
+                p_qtd_rejeitadas => v_rejeitados,
+                p_resumo         => 'avisos=' || v_avisos);
+
     DBMS_OUTPUT.PUT_LINE('Linhas na staging:  ' || v_staging);
     DBMS_OUTPUT.PUT_LINE('Rejeitadas:         ' || v_rejeitados);
     DBMS_OUTPUT.PUT_LINE('Tratadas:           ' || v_tratados);
@@ -218,7 +230,9 @@ BEGIN
 
 EXCEPTION
     WHEN OTHERS THEN
+        v_erro := SQLERRM;
         ROLLBACK;
+        prc_log_fim(v_id_execucao, 'ERRO', p_mensagem_erro => v_erro);
         RAISE;
 END prc_transformar_acidentes;
 /

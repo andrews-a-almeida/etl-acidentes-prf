@@ -11,7 +11,8 @@
 --   2. Alterados: guarda a versão antiga no histórico
 --   3. Removidos: trava de 5%, guarda no histórico e marca REMOVIDO
 --   4. MERGE: insere os novos e atualiza os alterados
---   5. Confirma e mostra o resumo
+--   5. Confirma, registra em ctl_execucoes e mostra o resumo
+-- Depende de sql/00_setup/02_controle_execucoes.sql (prc_log_inicio/fim).
 -- =====================================================================
 
 CREATE OR REPLACE PROCEDURE prc_atualizar_acidentes AS
@@ -20,7 +21,12 @@ CREATE OR REPLACE PROCEDURE prc_atualizar_acidentes AS
     v_novos      NUMBER;
     v_alterados  NUMBER;
     v_removidos  NUMBER;
+    v_id_execucao NUMBER;
+    v_erro        VARCHAR2(4000);
 BEGIN
+    -- Registra o início da etapa (status EM_ANDAMENTO)
+    prc_log_inicio('ATUALIZACAO', v_id_execucao);
+
     -- -----------------------------------------------------------------
     -- 0. Trava: sem dados tratados, não há o que atualizar
     -- -----------------------------------------------------------------
@@ -155,6 +161,11 @@ BEGIN
     -- -----------------------------------------------------------------
     COMMIT;
 
+    prc_log_fim(v_id_execucao, 'SUCESSO',
+                p_qtd_entrada => v_tratados,
+                p_resumo      => 'novos=' || v_novos || ', alterados=' || v_alterados
+                                 || ', removidos=' || v_removidos);
+
     DBMS_OUTPUT.PUT_LINE('Acidentes tratados: ' || v_tratados);
     DBMS_OUTPUT.PUT_LINE('Novos:              ' || v_novos);
     DBMS_OUTPUT.PUT_LINE('Alterados:          ' || v_alterados);
@@ -162,7 +173,9 @@ BEGIN
 
 EXCEPTION
     WHEN OTHERS THEN
+        v_erro := SQLERRM;
         ROLLBACK;
+        prc_log_fim(v_id_execucao, 'ERRO', p_mensagem_erro => v_erro);
         RAISE;
 END prc_atualizar_acidentes;
 /

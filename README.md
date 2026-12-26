@@ -55,7 +55,7 @@ Python: checagens de qualidade pós-carga + relatório
 ├── docs/             # perfil dos dados, regras de transformação, relatórios de incidente
 ├── python/           # scripts de checagem de qualidade
 └── sql/
-    ├── 00_setup/     # criação do usuário e permissões
+    ├── 00_setup/     # usuário do projeto e controle de execuções
     ├── 01_staging/   # tabelas que recebem os dados crus
     ├── 02_transformacao/  # tabelas trf_*, funções, view e procedure da transformação
     └── 03_modelo/    # tabela final, histórico e procedure com MERGE
@@ -80,16 +80,16 @@ O perfil inicial dos dados, com os problemas de qualidade encontrados, está em 
 - [x] Regras de transformação documentadas (`docs/regras_transformacao.md`)
 - [x] Transformação em PL/SQL: funções de apoio, view de validação e procedure com rejeitados e avisos (`sql/02_transformacao`)
 - [x] Tabela final `acidentes` com carga incremental (`MERGE`) e histórico de mudanças (`sql/03_modelo`, ver [`docs/historico_de_mudancas.md`](docs/historico_de_mudancas.md))
-- [ ] Tabela de controle de carga (log de execuções)
+- [x] Registro de cada execução em `ctl_execucoes` (`sql/00_setup/02_controle_execucoes.sql`)
 - [ ] Checagens de qualidade em Python
-- [ ] Simulação de falha + relatório de incidente
+- [x] Simulação de falhas + relatório (`docs/relatorio_incidentes.md`)
 - [ ] Versão em Databricks (PySpark)
 
 ## Como rodar
 
 Pré-requisitos: Oracle Database (testado no Oracle AI Database 26ai Free), Python 3.10+ e o SQL\*Loader (`sqlldr`), que vem com o Oracle.
 
-1. Crie o usuário do projeto com `sql/00_setup/01_criar_usuario_prf.sql` (como SYSTEM).
+1. Crie o usuário do projeto com `sql/00_setup/01_criar_usuario_prf.sql` (como SYSTEM) e depois o controle de execuções com `sql/00_setup/02_controle_execucoes.sql` (como PRF).
 2. Crie a staging com `sql/01_staging/01_stg_acidentes.sql` (como PRF).
 3. Baixe os CSVs da PRF e descompacte em `data/raw/`.
 4. Instale a biblioteca do Oracle para Python: `python -m pip install oracledb`.
