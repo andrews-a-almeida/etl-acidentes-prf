@@ -54,7 +54,22 @@ O acidente `id = 742921` (2026) tem `classificacao_acidente = NA`, mas registra 
 - `feridos = feridos_leves + feridos_graves` vale em **todas** as linhas.
 - `pessoas = mortos + feridos + ilesos + ignorados` **não vale em 10.890 linhas** (5,3%).
 
-Ainda não se sabe se é erro ou se a definição de `pessoas` é diferente (ex.: conta pessoas por outro critério). **A investigar com o dicionário de dados** antes de decidir se a linha é rejeitada, corrigida ou só sinalizada.
+**Investigação (feita na transformação, sobre os 206.941 acidentes tratados):**
+
+| `ignorados` | Acidentes | Inconsistentes |
+|---|---|---|
+| 0 | 150.271 | 0 |
+| 1 | 40.996 | 0 |
+| 2 | 10.060 | 5.987 |
+| 3 | 3.869 | 3.332 |
+| 4 | 950 | 839 |
+| ... | ... | (a proporção cresce com o número de ignorados) |
+
+- A inconsistência **nunca** acontece com 0 ou 1 ignorado e só aparece a partir de **2**.
+- Nos casos inconsistentes, `pessoas` é **sempre menor** que a soma, nunca maior.
+- Hipótese testada: no total de `pessoas`, todos os ignorados de um acidente contam como **um só** (`pessoas = mortos + feridos + ilesos + 1 se houver ignorados`). A fórmula acerta **97,2%** dos acidentes: forte, mas não exata.
+
+**Conclusão:** o problema não é aleatório; está na forma como a fonte conta os `ignorados` quando há dois ou mais. **Decisão:** nada é corrigido (corrigir com base numa hipótese inventaria dados); a linha segue com o aviso `PESSOAS_INCONSISTENTE`. **Recomendação para análises:** não usar `pessoas` como total de envolvidos; usar `mortos`, `feridos` e `ilesos`, que são consistentes. **Próximo passo:** confirmar a definição de `pessoas` e `ignorados` no dicionário de dados da PRF.
 
 ### 5. Coordenada "fora do Brasil" que é válida
 Uma checagem simples de limites (latitude entre -34 e 6, longitude entre -74 e -34) acusou 1 linha fora do Brasil. Ao conferir, é um acidente em **Fernando de Noronha (PE)**, com longitude -32,4. A coordenada está **correta**, e a regra de validação é que estava estreita demais.

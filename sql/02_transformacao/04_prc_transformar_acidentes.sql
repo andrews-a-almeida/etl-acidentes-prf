@@ -10,7 +10,7 @@
 --   1. Esvazia as tabelas trf_* (transformação idempotente)
 --   2. Grava os rejeitados (regras críticas, via vw_stg_acidentes_validacao)
 --   3. Grava os acidentes tratados (conversões e regras não críticas)
---   4. Grava os avisos                      -> próxima etapa do projeto
+--   4. Grava os avisos (problemas não críticos de linhas que seguiram)
 --   5. Confirma (COMMIT) e mostra o resumo
 -- =====================================================================
 
@@ -18,6 +18,7 @@ CREATE OR REPLACE PROCEDURE prc_transformar_acidentes AS
     v_staging     NUMBER;
     v_rejeitados  NUMBER;
     v_tratados    NUMBER;
+    v_avisos      NUMBER;
 BEGIN
     -- -----------------------------------------------------------------
     -- 0. Trava: uma staging vazia nunca segue para as tabelas tratadas
@@ -126,8 +127,84 @@ BEGIN
     v_tratados := SQL%ROWCOUNT;
 
     -- -----------------------------------------------------------------
-    -- 4. Avisos: próxima etapa do projeto
+    -- 4. Avisos: problemas não críticos de linhas que seguiram.
+    --    "base" junta cada acidente tratado (t) com a sua linha original
+    --    da staging (s), para comparar o valor de antes com o de depois.
     -- -----------------------------------------------------------------
+    INSERT INTO trf_avisos (id_acidente, coluna, valor_original, codigo_aviso, arquivo_origem)
+    WITH base AS (
+        SELECT t.*,
+               s.horario    AS o_horario,
+               s.dia_semana AS o_dia_semana,
+               s.uf         AS o_uf,
+               s.br         AS o_br,
+               s.km         AS o_km,
+               s.latitude   AS o_latitude,
+               s.longitude  AS o_longitude,
+               s.pessoas    AS o_pessoas,
+               s.mortos     AS o_mortos,
+               s.feridos_leves  AS o_feridos_leves,
+               s.feridos_graves AS o_feridos_graves,
+               s.ilesos     AS o_ilesos,
+               s.ignorados  AS o_ignorados,
+               s.feridos    AS o_feridos,
+               s.veiculos   AS o_veiculos
+        FROM   trf_acidentes t
+        JOIN   stg_acidentes s
+          ON   TO_CHAR(t.id_acidente) = TRIM(s.id)
+    )
+    -- Tipo 1: veio preenchido na staging, mas ficou NULL na tratada
+    SELECT id_acidente, 'horario', o_horario, 'HORA_INVALIDA', arquivo_origem
+    FROM   base WHERE fn_texto_limpo(o_horario) IS NOT NULL AND hora_acidente IS NULL
+    UNION ALL
+    SELECT id_acidente, 'uf', o_uf, 'UF_INVALIDA', arquivo_origem
+    FROM   base WHERE fn_texto_limpo(o_uf) IS NOT NULL AND uf IS NULL
+    UNION ALL
+    SELECT id_acidente, 'br', o_br, 'BR_INVALIDO', arquivo_origem
+    FROM   base WHERE fn_texto_limpo(o_br) IS NOT NULL AND br IS NULL
+    UNION ALL
+    SELECT id_acidente, 'km', o_km, 'KM_INVALIDO', arquivo_origem
+    FROM   base WHERE fn_texto_limpo(o_km) IS NOT NULL AND km IS NULL
+    UNION ALL
+    SELECT id_acidente, 'latitude', o_latitude, 'LATITUDE_INVALIDA', arquivo_origem
+    FROM   base WHERE fn_texto_limpo(o_latitude) IS NOT NULL AND latitude IS NULL
+    UNION ALL
+    SELECT id_acidente, 'longitude', o_longitude, 'LONGITUDE_INVALIDA', arquivo_origem
+    FROM   base WHERE fn_texto_limpo(o_longitude) IS NOT NULL AND longitude IS NULL
+    UNION ALL
+    -- Tipo 1, para as 8 contagens de uma vez (UNPIVOT transforma colunas em linhas)
+    SELECT id_acidente, coluna, original, 'CONTAGEM_INVALIDA', arquivo_origem
+    FROM   base
+    UNPIVOT INCLUDE NULLS (
+        (original, tratado) FOR coluna IN (
+            (o_pessoas,        pessoas)        AS 'pessoas',
+            (o_mortos,         mortos)         AS 'mortos',
+            (o_feridos_leves,  feridos_leves)  AS 'feridos_leves',
+            (o_feridos_graves, feridos_graves) AS 'feridos_graves',
+            (o_ilesos,         ilesos)         AS 'ilesos',
+            (o_ignorados,      ignorados)      AS 'ignorados',
+            (o_feridos,        feridos)        AS 'feridos',
+            (o_veiculos,       veiculos)       AS 'veiculos'
+        )
+    )
+    WHERE  fn_texto_limpo(original) IS NOT NULL AND tratado IS NULL
+    UNION ALL
+    -- Dia da semana da fonte diferente do recalculado a partir da data
+    SELECT id_acidente, 'dia_semana', o_dia_semana, 'DIA_SEMANA_DIVERGENTE', arquivo_origem
+    FROM   base WHERE fn_texto_limpo(o_dia_semana) <> dia_semana
+    UNION ALL
+    -- Tipo 2: inconsistências entre colunas
+    SELECT id_acidente, 'feridos',
+           'feridos=' || feridos || ', leves+graves=' || (feridos_leves + feridos_graves),
+           'FERIDOS_INCONSISTENTE', arquivo_origem
+    FROM   base WHERE feridos <> feridos_leves + feridos_graves
+    UNION ALL
+    SELECT id_acidente, 'pessoas',
+           'pessoas=' || pessoas || ', soma=' || (mortos + feridos + ilesos + ignorados),
+           'PESSOAS_INCONSISTENTE', arquivo_origem
+    FROM   base WHERE pessoas <> mortos + feridos + ilesos + ignorados;
+
+    v_avisos := SQL%ROWCOUNT;
 
     -- -----------------------------------------------------------------
     -- 5. Confirma e mostra o resumo
@@ -137,6 +214,7 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Linhas na staging:  ' || v_staging);
     DBMS_OUTPUT.PUT_LINE('Rejeitadas:         ' || v_rejeitados);
     DBMS_OUTPUT.PUT_LINE('Tratadas:           ' || v_tratados);
+    DBMS_OUTPUT.PUT_LINE('Avisos:             ' || v_avisos);
 
 EXCEPTION
     WHEN OTHERS THEN

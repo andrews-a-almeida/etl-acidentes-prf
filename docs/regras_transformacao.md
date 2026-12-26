@@ -81,7 +81,7 @@ Checagens de consistência (geram **aviso**, não rejeição):
 | Regra | Aviso |
 |---|---|
 | `feridos = feridos_leves + feridos_graves` | `FERIDOS_INCONSISTENTE` |
-| `pessoas = mortos + feridos + ilesos + ignorados` | `PESSOAS_INCONSISTENTE` (falha em 5,3% das linhas no perfil; a investigar antes de decidir se vira regra de correção) |
+| `pessoas = mortos + feridos + ilesos + ignorados` | `PESSOAS_INCONSISTENTE` (10.890 acidentes, todos com 2 ou mais `ignorados`; investigação e decisão no item 4 do [perfil dos dados](perfil_dos_dados.md). Não é corrigido) |
 
 ### Estrutura da PRF
 
