@@ -28,8 +28,8 @@ CREATE TABLE trf_acidentes (
     br                      NUMBER(3),
     km                      NUMBER(7,1),
     municipio               VARCHAR2(100 CHAR),
-    latitude                NUMBER(10,7),
-    longitude               NUMBER(10,7),
+    latitude                NUMBER(13,10),
+    longitude               NUMBER(13,10),
 
     -- Características
     causa_acidente          VARCHAR2(200 CHAR),

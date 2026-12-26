@@ -47,8 +47,8 @@ Categorias como `Ignorado` (condição meteorológica) e `Não Informado` (senti
 | `br` | `br` | `NUMBER(3)` | Converter para inteiro | `NULL` + aviso |
 | `km` | `km` | `NUMBER(7,1)` | `TO_NUMBER` com vírgula decimal explícita | `NULL` + aviso |
 | `municipio` | `municipio` | `VARCHAR2(100)` | Maiúsculas, sem espaços nas pontas | — |
-| `latitude` | `latitude` | `NUMBER(10,7)` | `TO_NUMBER` com vírgula decimal; faixa válida de -34 a 6 | `NULL` + aviso |
-| `longitude` | `longitude` | `NUMBER(10,7)` | `TO_NUMBER` com vírgula decimal; faixa válida de -75 a -28 (inclui ilhas como Fernando de Noronha, ver perfil dos dados) | `NULL` + aviso |
+| `latitude` | `latitude` | `NUMBER(13,10)` | `TO_NUMBER` com vírgula decimal; faixa válida de -34 a 6 | `NULL` + aviso |
+| `longitude` | `longitude` | `NUMBER(13,10)` | `TO_NUMBER` com vírgula decimal; faixa válida de -75 a -28 (inclui ilhas como Fernando de Noronha, ver perfil dos dados) | `NULL` + aviso |
 
 ### Características do acidente
 
