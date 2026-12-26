@@ -25,9 +25,11 @@ Categorias como `Ignorado` (condição meteorológica) e `Não Informado` (senti
 
 | Coluna de origem | Coluna tratada | Tipo | Regra | Motivo da rejeição |
 |---|---|---|---|---|
-| `id` | `id_acidente` | `NUMBER` | Converter para número inteiro | `ID_INVALIDO` (vazio ou não numérico) |
+| `id` | `id_acidente` | `NUMBER` | Converter para número inteiro, **só com dígitos** | `ID_INVALIDO` (vazio, não numérico ou fora do formato, ex.: notação científica `6e+05`) |
 | `id` | — | — | O mesmo `id` não pode aparecer mais de uma vez na staging | `ID_DUPLICADO` (todas as ocorrências são rejeitadas, para investigação) |
 | `data_inversa` | `data_acidente` | `DATE` | `TO_DATE(valor, 'YYYY-MM-DD')` | `DATA_INVALIDA` |
+
+**Decisão: ids em notação científica são rejeitados.** Dois acidentes vieram com o id em notação científica (ver item 7 do [perfil dos dados](perfil_dos_dados.md)). Seria possível convertê-los (`6e+05` = 600000), mas o `id` é uma coluna crítica, e a decisão foi **não corrigir por conta própria** um campo crítico que veio fora do formato. Os dois vão para os rejeitados com `ID_INVALIDO`. Impacto: 2 de 206.943 acidentes, nenhum com mortos. Reavaliar se o problema crescer em versões futuras.
 
 ### Momento do acidente
 

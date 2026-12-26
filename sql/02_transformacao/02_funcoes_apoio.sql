@@ -37,8 +37,10 @@ RETURN NUMBER
 DETERMINISTIC
 IS
 BEGIN
+    -- Formato: até 15 dígitos antes da vírgula e 10 depois.
+    -- (Com 6 dígitos, ids a partir de 1.000.000 seriam rejeitados no futuro.)
     RETURN TO_NUMBER(fn_texto_limpo(p_valor),
-                     '999999D9999999999',
+                     '999999999999999D9999999999',
                      'NLS_NUMERIC_CHARACTERS='',.''');
 EXCEPTION
     WHEN VALUE_ERROR OR INVALID_NUMBER THEN

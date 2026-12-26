@@ -64,6 +64,13 @@ Lição registrada: uma regra de qualidade precisa ser validada contra os dados 
 ### 6. A fonte é revisada depois de publicada
 O arquivo `datatran2024.csv` dentro do zip está datado de **23/09/2026**, quase dois anos depois do fim do ano de referência. Ou seja, **anos anteriores continuam sendo atualizados**. Isso justifica a carga incremental com `MERGE` e a auditoria de mudanças entre versões.
 
+### 7. Ids em notação científica (encontrado na transformação)
+Dois ids vieram escritos em **notação científica**: `6e+05` (2024, São José dos Pinhais/PR) e `8e+05` (2026, Guarapuava/PR), que representam 600000 e 800000. Provavelmente a ferramenta que gera o CSV escreve números "redondos" nesse formato. Os dois têm 0 mortos.
+
+Este problema **não apareceu neste perfil inicial**: a checagem leu o `id` como texto e não validou o formato. Ele foi revelado pela regra de conversão com formato explícito da transformação (`fn_inteiro`), enquanto uma conversão sem formato (`VALIDATE_CONVERSION(id AS NUMBER)`) aceitava a notação científica e indicava zero problemas.
+
+Lição registrada: validar com o **formato explícito esperado** revela problemas que uma conversão permissiva esconde.
+
 ## Cardinalidade das colunas categóricas
 
 | Coluna | Valores distintos |
