@@ -38,12 +38,14 @@ python/pipeline.py   roda tudo, com checagens de arquivos, volume e reconciliaç
 - **Oracle AI Database 26ai Free:** banco de dados local.
 - **SQL / PL/SQL:** DDL, DML, MERGE, procedures de carga e tratamento de exceções.
 - **Python:** orquestração e checagens de qualidade dos dados.
+- **Databricks Free Edition (PySpark + Delta Lake):** o mesmo pipeline em arquitetura medalhão, como segunda versão.
 - **Git / GitHub:** versionamento.
 - **VS Code + Oracle SQL Developer Extension:** desenvolvimento.
 
 ## Estrutura do repositório
 
 ```
+databricks/           versão em PySpark: notebooks bronze, silver e gold
 data/
   raw/                arquivos originais da PRF (não versionados, ver abaixo)
   rejected/           saídas de linhas rejeitadas
@@ -88,7 +90,11 @@ O perfil inicial dos dados, com os problemas encontrados, está em [docs/perfil_
 - [x] Pipeline completo por um único comando, com checagem de arquivos, volume e reconciliação (`python/pipeline.py`)
 - [x] Simulação de falhas e relatório ([docs/relatorio_incidentes.md](docs/relatorio_incidentes.md))
 - [x] Diário do projeto ([docs/diario.md](docs/diario.md))
-- [ ] Versão em Databricks (PySpark)
+- [x] Versão em Databricks (PySpark), com os mesmos resultados ([databricks/README.md](databricks/README.md))
+
+## Versão em Databricks
+
+O mesmo pipeline foi refeito em PySpark no Databricks, com tabelas Delta em arquitetura medalhão (bronze, silver e gold) e um Job que roda as três etapas em sequência. Os números batem com a versão em Oracle. A comparação entre as duas, os testes e o passo a passo estão em [databricks/README.md](databricks/README.md).
 
 ## Como rodar
 
