@@ -1,3 +1,0 @@
-SET SERVEROUTPUT ON
-EXEC prc_transformar_acidentes;
-EXEC prc_atualizar_acidentes;
