@@ -1,0 +1,9 @@
+# Diário do projeto
+
+Na etapa de perfil dos dados, o principal aprendizado foi que olhar o arquivo bruto antes de escrever código evita muita dor de cabeça. Foi assim que apareceram o encoding `latin-1`, o ponto e vírgula dentro de `tracado_via`, os nulos escritos como `NA` e `N/A` e até um acidente válido em Fernando de Noronha que a minha primeira regra de coordenadas ia barrar. Na transformação, usar validação estrita (`fn_inteiro`) acabou sendo essencial para pegar dois `id`s em notação científica (`6e+05` e `8e+05`) que uma checagem comum deixaria passar.
+
+Na parte de atualização e histórico, o uso de hash facilitou muito o `MERGE`, porque não precisou comparar 30 colunas uma por uma para saber se algo mudou. Além disso, marcar o que sumiu como `REMOVIDO` em vez de apagar de fato garantiu que nada se perdesse. Quando simulei as falhas — staging vazia e arquivo faltando —, deu para confirmar que as travas `ORA-20001` e `ORA-20003` funcionavam, mas também ficou claro que depender só da etapa final para notar um arquivo ausente deixava as tabelas `trf_*` incompletas.
+
+O mais difícil foi investigar por que a soma de `pessoas` não batia em 10.890 linhas e concluir que não dava para corrigir aquilo sem inventar dado. Foi preciso aceitar registrar o aviso e seguir em frente, em vez de forçar um ajuste. Também foi frustrante não ter pego os `id`s em notação científica logo no perfil inicial, só porque a coluna foi lida como texto sem validar o formato.
+
+Se fosse começar de novo, eu montaria o orquestrador (`pipeline.py`) desde o primeiro dia, já checando a lista de arquivos esperados e comparando o volume com a carga anterior. Também testaria qualquer regra de validação nos dados reais antes de fixar os limites, e já verificaria o formato numérico estrito das colunas-chave logo na análise inicial.
