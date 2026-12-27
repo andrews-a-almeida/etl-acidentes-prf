@@ -16,6 +16,8 @@ O pipeline do Azure Data Factory baixou uma nova versão do `datatran2026.csv`, 
 
 Na atualização da tabela final entraram 6.410 novos, 7 alterados e 233 removidos. A conta fecha certinho: 206.941 ativos + 6.410 novos − 233 removidos = 213.118 tratados, confirmado pela reconciliação.
 
+O mesmo arquivo também passou pelo Job do Databricks, e a Gold deu os mesmos números: 6.410 novos, 7 alterados e 233 removidos, partindo dos mesmos 206.941 ativos. As duas versões do pipeline, uma em PL/SQL e outra em PySpark, chegaram ao mesmo resultado numa atualização real.
+
 ## Novos e removidos por mês
 
 * 2026-01: 34 removidos, 35 novos

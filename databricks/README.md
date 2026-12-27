@@ -67,6 +67,7 @@ Testes feitos na Gold:
 - **Segunda carga sem mudanças:** 0 novos, 0 alterados, 0 removidos, e 0 linhas afetadas no `MERGE`.
 - **Simulação (1 alterado, 1 removido, 1 novo):** 1, 1 e 1. O histórico guardou a versão antiga, e o removido ficou marcado como `REMOVIDO`. O teste foi desfeito com `RESTORE TABLE`.
 - **Job completo:** as 3 tarefas em sequência, em cerca de 2 minutos.
+- **Atualização real da PRF:** com o `datatran2026.csv` novo baixado pelo Azure Data Factory, a Gold deu 6.410 novos, 7 alterados e 233 removidos, os mesmos números da versão em Oracle ([docs/primeira_atualizacao_real.md](../docs/primeira_atualizacao_real.md)).
 
 ## Diferença encontrada no perfil
 
