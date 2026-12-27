@@ -25,3 +25,13 @@ Para testar as proteções do pipeline, duas falhas comuns foram simuladas de pr
 1. **A carga deve saber quais arquivos esperar.** Hoje ela carrega o que encontrar. Ela deveria conferir se existe um arquivo para cada ano esperado e parar se faltar algum.
 2. **Comparar o volume com a execução anterior.** No `ctl_execucoes`, a transformação recebeu 206.943 linhas numa execução e 134.414 na seguinte. Uma queda grande de uma execução para outra deveria gerar um alerta antes de seguir.
 3. **Rodar as etapas em sequência, por um único comando**, que só passa para a próxima etapa se a anterior deu certo. Hoje cada etapa é rodada separadamente.
+
+## Situação das melhorias
+
+As três melhorias foram implementadas no `python/pipeline.py`:
+
+| Melhoria | Como ficou | Testado |
+|---|---|---|
+| 1. Saber quais arquivos esperar | O passo 1 confere a lista de arquivos esperados e para se faltar algum | Com o arquivo de 2025 renomeado, o pipeline parou no passo 1, antes de pedir a senha |
+| 2. Comparar o volume | O passo 3 compara o total da staging com a última transformação de sucesso do `ctl_execucoes` | Sim, com o volume normal |
+| 3. Um comando só | Os passos rodam em sequência e cada um só começa se o anterior deu certo | Sim |

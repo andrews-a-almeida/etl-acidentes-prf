@@ -81,7 +81,7 @@ O perfil inicial dos dados, com os problemas de qualidade encontrados, está em 
 - [x] Transformação em PL/SQL: funções de apoio, view de validação e procedure com rejeitados e avisos (`sql/02_transformacao`)
 - [x] Tabela final `acidentes` com carga incremental (`MERGE`) e histórico de mudanças (`sql/03_modelo`, ver [`docs/historico_de_mudancas.md`](docs/historico_de_mudancas.md))
 - [x] Registro de cada execução em `ctl_execucoes` (`sql/00_setup/02_controle_execucoes.sql`)
-- [ ] Checagens de qualidade em Python
+- [x] Pipeline completo por um comando, com checagens de arquivos, volume e reconciliação (`python/pipeline.py`)
 - [x] Simulação de falhas + relatório (`docs/relatorio_incidentes.md`)
 - [ ] Versão em Databricks (PySpark)
 
@@ -89,17 +89,20 @@ O perfil inicial dos dados, com os problemas de qualidade encontrados, está em 
 
 Pré-requisitos: Oracle Database (testado no Oracle AI Database 26ai Free), Python 3.10+ e o SQL\*Loader (`sqlldr`), que vem com o Oracle.
 
-1. Crie o usuário do projeto com `sql/00_setup/01_criar_usuario_prf.sql` (como SYSTEM) e depois o controle de execuções com `sql/00_setup/02_controle_execucoes.sql` (como PRF).
-2. Crie a staging com `sql/01_staging/01_stg_acidentes.sql` (como PRF).
+**Preparação (uma vez só):**
+
+1. Crie o usuário do projeto com `sql/00_setup/01_criar_usuario_prf.sql` (como SYSTEM).
+2. Como PRF, rode os scripts de `sql/` nesta ordem: `00_setup/02`, `01_staging/01`, `02_transformacao/01` a `04` e `03_modelo/01` a `03`.
 3. Baixe os CSVs da PRF e descompacte em `data/raw/`.
 4. Instale a biblioteca do Oracle para Python: `python -m pip install oracledb`.
-5. Rode a carga: `python python/carga_staging.py` (a senha do PRF é pedida no terminal).
-6. Crie os objetos da transformação, em ordem, com os scripts de `sql/02_transformacao/` (como PRF).
-7. Rode a transformação: `EXEC prc_transformar_acidentes;` (como PRF).
-8. Crie os objetos do modelo, em ordem, com os scripts de `sql/03_modelo/` (como PRF).
-9. Atualize a tabela final: `EXEC prc_atualizar_acidentes;` (como PRF).
 
-A carga é **idempotente**: a cada execução a staging é esvaziada e todos os arquivos de `data/raw/` são recarregados, então rodar duas vezes não duplica dados. Para cada arquivo, o SQL\*Loader grava um log em `logs/` e as linhas rejeitadas em `data/rejected/`.
+**Execução:**
+
+```
+python python/pipeline.py
+```
+
+O pipeline confere os arquivos, carrega a staging, confere o volume, transforma, atualiza a tabela final e faz a reconciliação. Cada passo só roda se o anterior deu certo. Cada execução fica registrada na tabela `ctl_execucoes`.
 
 ## Autor
 
