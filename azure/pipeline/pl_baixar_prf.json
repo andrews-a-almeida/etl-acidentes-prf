@@ -1,0 +1,159 @@
+{
+    "name": "pl_baixar_prf",
+    "properties": {
+        "description": "Baixa os 3 zips da PRF do Google Drive, descompacta em raw/prf e confere cada CSV.",
+        "activities": [
+            {
+                "name": "ParaCadaAno",
+                "type": "ForEach",
+                "typeProperties": {
+                    "items": {
+                        "value": "@pipeline().parameters.arquivos",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "BaixarZip",
+                            "type": "Copy",
+                            "policy": {
+                                "timeout": "0.00:10:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "BinarySource",
+                                    "storeSettings": {
+                                        "type": "HttpReadSettings",
+                                        "requestMethod": "GET"
+                                    },
+                                    "formatSettings": {
+                                        "type": "BinaryReadSettings",
+                                        "compressionProperties": {
+                                            "type": "ZipDeflateReadSettings",
+                                            "preserveZipFileNameAsFolder": false
+                                        }
+                                    }
+                                },
+                                "sink": {
+                                    "type": "BinarySink",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSWriteSettings"
+                                    }
+                                },
+                                "enableStaging": false
+                            },
+                            "inputs": [
+                                {
+                                    "referenceName": "ds_http_prf_zip",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "id": {
+                                            "value": "@item().id",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "outputs": [
+                                {
+                                    "referenceName": "ds_adls_raw_pasta",
+                                    "type": "DatasetReference"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "ConferirArquivo",
+                            "type": "GetMetadata",
+                            "dependsOn": [
+                                {
+                                    "activity": "BaixarZip",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "typeProperties": {
+                                "dataset": {
+                                    "referenceName": "ds_adls_raw_arquivo",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "nome": {
+                                            "value": "@concat('datatran', item().ano, '.csv')",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                },
+                                "fieldList": [
+                                    "exists",
+                                    "size"
+                                ],
+                                "storeSettings": {
+                                    "type": "AzureBlobFSReadSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "BinaryReadSettings"
+                                }
+                            }
+                        },
+                        {
+                            "name": "TamanhoOk",
+                            "type": "IfCondition",
+                            "dependsOn": [
+                                {
+                                    "activity": "ConferirArquivo",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "typeProperties": {
+                                "expression": {
+                                    "value": "@and(activity('ConferirArquivo').output.exists, greater(activity('ConferirArquivo').output.size, 10000000))",
+                                    "type": "Expression"
+                                },
+                                "ifFalseActivities": [
+                                    {
+                                        "name": "FalharArquivo",
+                                        "type": "Fail",
+                                        "typeProperties": {
+                                            "message": {
+                                                "value": "@concat('Arquivo datatran', item().ano, '.csv ausente ou menor que 10 MB. Verifique o link do Google Drive.')",
+                                                "type": "Expression"
+                                            },
+                                            "errorCode": "ARQUIVO_INVALIDO"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "parameters": {
+            "arquivos": {
+                "type": "array",
+                "defaultValue": [
+                    {
+                        "ano": "2024",
+                        "id": "14lB0vqMFkaZj8HZ44b0njYgxs9nAN8KO"
+                    },
+                    {
+                        "ano": "2025",
+                        "id": "1-G3MdmHBt6CprDwcW99xxC4BZ2DU5ryR"
+                    },
+                    {
+                        "ano": "2026",
+                        "id": "1A3IirNm0AzRaSosA1IS94DOVmvKsn0Ol"
+                    }
+                ]
+            }
+        },
+        "annotations": []
+    },
+    "type": "Microsoft.DataFactory/factories/pipelines"
+}

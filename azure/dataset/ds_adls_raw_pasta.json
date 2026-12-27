@@ -1,0 +1,19 @@
+{
+    "name": "ds_adls_raw_pasta",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "ls_adls_raw",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "Binary",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "folderPath": "prf",
+                "fileSystem": "raw"
+            }
+        }
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

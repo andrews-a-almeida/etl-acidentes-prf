@@ -39,12 +39,14 @@ python/pipeline.py   roda tudo, com checagens de arquivos, volume e reconciliaç
 - **SQL / PL/SQL:** DDL, DML, MERGE, procedures de carga e tratamento de exceções.
 - **Python:** orquestração e checagens de qualidade dos dados.
 - **Databricks Free Edition (PySpark + Delta Lake):** o mesmo pipeline em arquitetura medalhão, como segunda versão.
+- **Azure Data Factory + Data Lake Storage Gen2:** download automático dos arquivos da PRF, com conferência de cada CSV.
 - **Git / GitHub:** versionamento.
 - **VS Code + Oracle SQL Developer Extension:** desenvolvimento.
 
 ## Estrutura do repositório
 
 ```
+azure/                pipeline do Azure Data Factory, conexões e datasets em JSON
 databricks/           versão em PySpark: notebooks bronze, silver e gold
 data/
   raw/                arquivos originais da PRF (não versionados, ver abaixo)
@@ -91,10 +93,18 @@ O perfil inicial dos dados, com os problemas encontrados, está em [docs/perfil_
 - [x] Simulação de falhas e relatório ([docs/relatorio_incidentes.md](docs/relatorio_incidentes.md))
 - [x] Diário do projeto ([docs/diario.md](docs/diario.md))
 - [x] Versão em Databricks (PySpark), com os mesmos resultados ([databricks/README.md](databricks/README.md))
+- [x] Download automático com Azure Data Factory ([azure/README.md](azure/README.md))
+- [x] Primeira atualização real da PRF investigada ([docs/primeira_atualizacao_real.md](docs/primeira_atualizacao_real.md))
 
 ## Versão em Databricks
 
 O mesmo pipeline foi refeito em PySpark no Databricks, com tabelas Delta em arquitetura medalhão (bronze, silver e gold) e um Job que roda as três etapas em sequência. Os números batem com a versão em Oracle. A comparação entre as duas, os testes e o passo a passo estão em [databricks/README.md](databricks/README.md).
+
+## Ingestão com Azure Data Factory
+
+Um pipeline no Azure Data Factory baixa os 3 zips da PRF direto do Google Drive, descompacta no Data Lake e confere o tamanho de cada CSV. O ADF entra no Data Lake com identidade gerenciada, sem senha. Os JSON do pipeline, das conexões e dos datasets estão em [azure/](azure/README.md).
+
+Na primeira execução, ele trouxe uma versão mais nova do arquivo de 2026. Passando pelo Oracle, ela gerou 6.410 novos, 7 alterados e 233 removidos, e a investigação mostrou que a PRF trocou o id de pelo menos 219 acidentes e corrigiu 7 ([docs/primeira_atualizacao_real.md](docs/primeira_atualizacao_real.md)).
 
 ## Como rodar
 

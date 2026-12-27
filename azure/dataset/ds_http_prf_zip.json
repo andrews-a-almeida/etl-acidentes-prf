@@ -1,0 +1,29 @@
+{
+    "name": "ds_http_prf_zip",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "ls_http_gdrive",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "id": {
+                "type": "string"
+            }
+        },
+        "annotations": [],
+        "type": "Binary",
+        "typeProperties": {
+            "location": {
+                "type": "HttpServerLocation",
+                "relativeUrl": {
+                    "value": "@concat('uc?export=download&id=', dataset().id)",
+                    "type": "Expression"
+                }
+            },
+            "compression": {
+                "type": "ZipDeflate"
+            }
+        }
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}
