@@ -214,6 +214,7 @@ n_rejeitados = spark.table("workspace.prf.silver_rejeitados").count()
 n_avisos = spark.table("workspace.prf.silver_avisos").count()
 
 print(f"Bronze: {n_bronze} | Tratados: {n_tratados} | Rejeitados: {n_rejeitados} | Avisos: {n_avisos}")
+print(f"Bronze: {n_bronze} | Tratados: {n_tratados} | Rejeitados: {n_rejeitados} | Avisos: {n_avisos}")
 if n_bronze != n_tratados + n_rejeitados:
     raise Exception("Reconciliação falhou: bronze diferente de tratados + rejeitados.")
 print("Reconciliação: OK")
